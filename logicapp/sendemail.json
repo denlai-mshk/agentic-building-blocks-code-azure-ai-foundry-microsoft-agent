@@ -1,0 +1,20 @@
+{
+  "type": "ApiConnection",
+  "inputs": {
+    "host": {
+      "connection": {
+        "referenceName": "office365_template"
+      }
+    },
+    "method": "post",
+    "body": {
+      "To": "@triggerBody()?['email_to']",
+      "Subject": "@triggerBody()?['email_subject']",
+      "Body": "<p class=\"editor-paragraph\">@{triggerBody()?['email_body']}</p>",
+      "Attachments": "@triggerBody()?['attachments']",
+      "Importance": "Normal"
+    },
+    "path": "/v2/Mail"
+  },
+  "runAfter": {}
+}

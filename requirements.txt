@@ -1,0 +1,19 @@
+agent-framework
+azure-ai-projects
+azure-identity
+python-dotenv
+# Additional dependencies from imports
+azure-ai-agents
+azure-cognitiveservices-speech
+streamlit
+# graphapi
+msal
+azure-storage-blob
+# fetchurl dependencies
+selenium
+beautifulsoup4
+webdriver-manager
+requests
+pymupdf
+PyYAML
+googlesearch-python

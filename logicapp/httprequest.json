@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "email_to": {
+      "type": "string"
+    },
+    "email_subject": {
+      "type": "string"
+    },
+    "email_body": {
+      "type": "string"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "content_base64": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
