@@ -324,6 +324,18 @@ class ImportManager:
             self.agent_functions['run_handoff_bidirect'] = None
             self.default_questions['HandoffBidirectional'] = ""
         
+        # SECTION 14: Agentic URL Summary → Email Workflow
+        # Sequential workflow: URL summarization (connected agents) → email composition → optional send
+        # Demonstrates: Integration of agentic architecture with workflow pattern
+        try:
+            from workflow.agenticsumurlsdemail import run_agentic_sum_urls_email, DEFAULT_QUESTION as AGENTIC_SUM_URLS_EMAIL_DEFAULT_QUESTION
+            
+            self.agent_functions['run_agentic_sum_urls_email'] = run_agentic_sum_urls_email
+            self.default_questions['agenticSumURLsSendEmail'] = AGENTIC_SUM_URLS_EMAIL_DEFAULT_QUESTION
+        except ImportError:
+            self.agent_functions['run_agentic_sum_urls_email'] = None
+            self.default_questions['agenticSumURLsSendEmail'] = ""
+        
         return self.agent_functions
     
     def get_function(self, name: str) -> Optional[Any]:

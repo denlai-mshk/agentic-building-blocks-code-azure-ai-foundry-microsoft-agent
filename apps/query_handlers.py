@@ -166,7 +166,10 @@ class QueryModeHandlers:
             "checkEmailsummariseSendEmail_workflow": lambda q: self.handle_check_sum_send_email_workflow(q, email_params),
             "BlastWebSearch": lambda q: self.handle_blast_websearch(q, send_email=False),
             "BlastWebSearchSendEmail": lambda q: self.handle_blast_websearch(q, send_email=True),
-            "HandoffBidirectional": self.handle_handoff_bidirectional
+            "HandoffBidirectional": self.handle_handoff_bidirectional,
+            
+            # Agentic URL summary to email workflow - connected agents + email composition + send
+            "agenticSumURLsSendEmail": lambda q: self.handle_agentic_sum_urls_email(q, send_email=True),
         }
         
         # Lookup and execute the appropriate handler
@@ -1260,4 +1263,81 @@ class QueryModeHandlers:
         # Display output in expander
         with st.expander("Show Conversation Output", expanded=False):
             st.text(output_text)
+    
+    def handle_agentic_sum_urls_email(self, user_question: str, send_email: bool = False):
+        """Handle agenticSumURLsSendEmail mode
+        
+        Sequential workflow combining:
+        1. URL Summarization (connected agents: coordinator + url_summarizer)
+        2. Email Composition (email writer agent)
+        3. Email Sending (via Logic App)
+        """
+        # Validate DEFAULT_EMAIL_RECIPIENT if send_email is requested
+        if send_email:
+            email_config = self.app_config.get_email_config()
+            recipient_email = email_config.get('default_recipient', '')
+            if not recipient_email or recipient_email.strip() == "":
+                error_msg = "[ERROR] DEFAULT_EMAIL_RECIPIENT is not configured. Please set it in .env file before using send email functionality."
+                st.error(error_msg)
+                self.emitter_util.emit(error_msg)
+                return
+        
+        run_agentic_sum_urls_email = self.app_config.get_function('run_agentic_sum_urls_email')
+        if not run_agentic_sum_urls_email:
+            st.error("Agentic Sum URLs Email Workflow function not available")
+            return
+        
+        question = user_question if user_question else self.app_config.get_default_question("agenticSumURLsSendEmail")
+        
+        # Get recipient email if sending email
+        email_config = AppConfig.get_email_config() if send_email else {}
+        recipient_email = email_config.get('default_recipient') if send_email else None
+        
+        # Run workflow with email sending integrated
+        result = run_agentic_sum_urls_email(
+            question, 
+            emitter=self.emitter_util.emit, 
+            return_mode="both",
+            recipient_email=recipient_email
+        )
+        
+        output_text = result.get("output_text", "") if isinstance(result, dict) else ""
+        trace_lines = result.get("traces", []) if isinstance(result, dict) else []
+        trace_summary = result.get("trace_summary", {}) if isinstance(result, dict) else {}
+        trace_file = result.get("trace_file") if isinstance(result, dict) else None
+        
+        # Display saved trace file info
+        if trace_file:
+            st.success(f"📁 Traces saved to: `{trace_file}`")
+        
+        # Display OpenTelemetry traces in a separate expander with rich formatting
+        if trace_lines:
+            with st.expander("Show OpenTelemetry Traces", expanded=False):
+                # Show summary at the top
+                if trace_summary:
+                    st.markdown("**Trace Summary:**")
+                    col1, col2, col3 = st.columns(3)
+                    with col1:
+                        st.metric("Total Spans", trace_summary.get('total_spans', 0))
+                        # For workflow-based traces
+                        st.metric("Workflow Build", trace_summary.get('workflow_build_spans', 0))
+                    with col2:
+                        st.metric("Workflow Run", trace_summary.get('workflow_run_spans', 0))
+                        st.metric("Executor Process", trace_summary.get('executor_spans', 0))
+                    with col3:
+                        st.metric("💬 Message Operations", trace_summary.get('message_spans', 0))
+                        # Show elapsed time
+                        elapsed_ms = trace_summary.get('workflow_elapsed_ms', 0)
+                        st.metric("⏱️ Elapsed", f"{elapsed_ms:.0f}ms" if elapsed_ms < 1000 else f"{elapsed_ms/1000:.2f}s")
+                    
+                    st.divider()
+                
+                # Show detailed traces
+                st.markdown("**Detailed Traces:**")
+                for trace_line in trace_lines:
+                    st.text(trace_line)
+        
+        # Display output in expander
+        with st.expander("Show Output Agentic URL Summary → Email", expanded=False):
+            st.markdown(output_text, unsafe_allow_html=True)
     

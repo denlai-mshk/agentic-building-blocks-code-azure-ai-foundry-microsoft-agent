@@ -66,7 +66,8 @@ class AppConfig:
         "checkEmailsummariseSendEmail_workflow",
         "BlastWebSearch",
         "BlastWebSearchSendEmail",
-        "HandoffBidirectional"
+        "HandoffBidirectional",
+        "agenticSumURLsSendEmail"
     ]
     
     # Display labels for GUI (with prefixes for categorization)
@@ -98,7 +99,8 @@ class AppConfig:
         "[Workflow] Check Email + Summarise + Send Email",
         "[Workflow] Blast Web Search",
         "[Workflow] Blast Web Search + Send Email",
-        "[Workflow] Multi-Tier Handoff (Bidirectional)"
+        "[Workflow] Multi-Tier Handoff (Bidirectional)",
+        "[Workflow] Agentic URL Summary → Email → Send"
     ]
     
     # Mapping from display label to internal mode
